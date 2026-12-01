@@ -2,7 +2,8 @@
 import { Client } from "@gradio/client";
 
 const KEY = "serverUrl";
-const DEFAULT_URL = (import.meta.env.VITE_SERVER_URL as string | undefined) || "http://127.0.0.1:7860";
+// 기본: 웹 화면과 같은 주소 (vite 가 모델 서버로 넘겨줌)
+const DEFAULT_URL = (import.meta.env.VITE_SERVER_URL as string | undefined) || window.location.origin;
 
 export function getServerUrl(): string {
   try {
