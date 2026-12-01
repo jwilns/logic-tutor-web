@@ -14,6 +14,12 @@ else
   echo "▶ 실제 모델로 켭니다. 처음 한 번은 모델을 받느라 몇 분 걸립니다."
 fi
 
+# 비밀 키(GOOGLE_TRANSLATE_API_KEY 등)는 logic-tutor-space/.env 에 두고 여기서 읽음 (git에는 안 올라감)
+if [[ -f "$SERVER_DIR/.env" ]]; then
+  set -a; source "$SERVER_DIR/.env"; set +a
+  echo "▶ .env 의 키를 읽었습니다."
+fi
+
 cleanup() {
   echo "\n■ 끄는 중…"
   kill $SERVER_PID $WEB_PID 2>/dev/null
