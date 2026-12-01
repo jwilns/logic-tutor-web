@@ -22,6 +22,15 @@ const EXAMPLES = [
   { kind: "비교", text: "건전성 정리와 완전성 정리의 차이는?" },
 ];
 
+// 검색 명령어 (Google 번역 · 옥스퍼드 사전 · 교재 검색)
+const COMMANDS = [
+  { cmd: "/번역", text: "/번역 러셀의 역설이 무엇인가요?", desc: "자동 번역 (한국어 ↔ 영어)" },
+  { cmd: "/영한", text: "/영한 Every set is a subset of itself.", desc: "영어 → 한국어" },
+  { cmd: "/한영", text: "/한영 두 집합은 같은 원소를 가지면 같다", desc: "한국어 → 영어" },
+  { cmd: "/사전", text: "/사전 paradox", desc: "옥스퍼드 사전 (영어 단어)" },
+  { cmd: "/교재", text: "/교재 completeness theorem", desc: "교재에서 쪽수 찾기" },
+];
+
 const pad = (n: number) => String(n).padStart(3, "0");
 const stamp = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
@@ -41,7 +50,7 @@ export default function Chat({ ready }: { ready: boolean }) {
     setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch } : t)));
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    if (turns.length) endRef.current?.scrollIntoView({ block: "end" });
   }, [turns]);
 
   // Esc : 생성 중인 답변 일시정지
@@ -119,13 +128,23 @@ export default function Chat({ ready }: { ready: boolean }) {
           <div className="empty">
             <div className="mono">No.{pad(1)} · 새 문답</div>
             <h1 className="hero">문제를 입력하세요.</h1>
-            <p className="sub lead">The Open Logic Text 범위의 문제에 교재 근거와 함께 답합니다.</p>
+            <p className="sub lead">The Open Logic Text 범위의 문제에 교재 근거와 함께 답합니다. 명령어로 번역·사전·교재 검색도 할 수 있습니다.</p>
             <div className="mono sub label-gap">이렇게 물어보세요</div>
             <div className="examples">
               {EXAMPLES.map((ex) => (
                 <button key={ex.text} type="button" className="example" disabled={!ready} onClick={() => ask(ex.text)}>
                   <span className="mono sub">{ex.kind}</span>
                   <span className="example-text">{ex.text}</span>
+                  <Icon name="chevron" />
+                </button>
+              ))}
+            </div>
+            <div className="mono sub label-gap">검색 명령어</div>
+            <div className="examples">
+              {COMMANDS.map((c) => (
+                <button key={c.cmd} type="button" className="example" disabled={!ready} onClick={() => ask(c.text)}>
+                  <span className="mono">{c.cmd}</span>
+                  <span className="example-text">{c.text.slice(c.cmd.length + 1)}<span className="sub small"> · {c.desc}</span></span>
                   <Icon name="chevron" />
                 </button>
               ))}
@@ -195,7 +214,7 @@ export default function Chat({ ready }: { ready: boolean }) {
             value={input}
             disabled={!ready || generating}
             aria-label={paused ? "추가 지시 입력" : "문제 입력"}
-            placeholder={!ready ? "서버가 준비되면 입력할 수 있습니다" : paused ? "추가 지시 (선택)" : "교재 범위의 문제를 입력하세요"}
+            placeholder={!ready ? "서버가 준비되면 입력할 수 있습니다" : paused ? "추가 지시 (선택)" : "문제 또는 명령어 (/번역 /영한 /한영 /사전 /교재)"}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

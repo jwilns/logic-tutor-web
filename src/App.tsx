@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { call, getServerUrl, setServerUrl, type Health } from "./api";
 import Translate from "./screens/Translate";
 import Exam from "./screens/Exam";
-import Search, { type SearchMode } from "./screens/Search";
+import Chat from "./screens/Chat";
 import Icon from "./components/Icon";
 
 type Tab = "translate" | "exam" | "search";
@@ -21,7 +21,6 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [urlDraft, setUrlDraft] = useState(getServerUrl());
   const [chatKey, setChatKey] = useState(0);
-  const [searchMode, setSearchMode] = useState<SearchMode>("chat");
   const timer = useRef<number | undefined>(undefined);
 
   // 서버 상태 확인: 준비 전에는 4초마다, 준비되면 30초마다
@@ -84,7 +83,7 @@ export default function App() {
             <span className={`dot ${ready ? "ok" : conn === "down" ? "down" : "wait"}`} aria-hidden="true" />
             <span className="mono">{status}</span>
           </button>
-          {tab === "search" && searchMode === "chat" && (
+          {tab === "search" && (
             <button type="button" className="glass gbtn" aria-label="새 문답" onClick={() => setChatKey((k) => k + 1)}>
               <Icon name="plus" />
             </button>
@@ -121,11 +120,9 @@ export default function App() {
       )}
 
       <main>
-        <section hidden={tab !== "translate"}><Translate online={conn === "ok"} /></section>
-        <section hidden={tab !== "exam"}><Exam online={conn === "ok"} ready={ready} /></section>
-        <section hidden={tab !== "search"}>
-          <Search online={conn === "ok"} ready={ready} chatKey={chatKey} mode={searchMode} onMode={setSearchMode} />
-        </section>
+        <section hidden={tab !== "translate"}><Translate ready={ready} /></section>
+        <section hidden={tab !== "exam"}><Exam ready={conn === "ok"} /></section>
+        <section hidden={tab !== "search"}><Chat key={chatKey} ready={ready} /></section>
       </main>
     </div>
   );

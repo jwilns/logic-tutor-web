@@ -92,6 +92,13 @@ export default function Essay({ ready }: { ready: boolean }) {
             <div className="metric"><div className="mono sub">문장 일치 (ROUGE-L)</div><div className="metric-v">{pct(result.detail.rougeL)}</div></div>
           </div>
 
+          {result.answer_en && result.answer_en !== answer.trim() && (
+            <div className="stack8">
+              <div className="mono sub">영어로 옮긴 답안</div>
+              <p className="body">{result.answer_en}</p>
+            </div>
+          )}
+
           {result.missing.length > 0 && (
             <div className="stack8">
               <div className="mono sub">빠진 핵심어</div>
