@@ -71,7 +71,7 @@ button:disabled { cursor: default; opacity: 0.4; }
 .dot.ok { background: var(--accent); }
 .dot.wait { border: 1.5px solid var(--accent); }
 .dot.down { border: 1.5px solid var(--ghost); }
-.popover { position: absolute; right: 0; top: 52px; width: 300px; padding: 16px; border-radius: 20px;
+.popover { position: absolute; z-index: 20; right: 0; top: 52px; width: 300px; padding: 16px; border-radius: 20px;
   display: flex; flex-direction: column; gap: 10px; }
 .banner { margin: 0 auto 8px; max-width: 760px; width: calc(100% - 48px); padding: 14px 18px; border-radius: 18px;
   background: var(--card); font-size: 14px; }
@@ -168,4 +168,36 @@ main { flex: 1; }
   .metrics { grid-template-columns: 1fr; }
   .big-number { font-size: 72px; }
   .hero-number { font-size: 88px; }
+}
+
+/* 탭 안의 전환 버튼 · 새 기능 화면 */
+.seg { display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 23px; background: var(--fill); }
+.seg button { min-height: 40px; padding: 0 18px; border-radius: 20px; font-size: 14px; font-weight: 600; color: var(--sub);
+  transition: background-color 0.2s cubic-bezier(.32, .72, 0, 1), color 0.2s; }
+.seg button.on { background: #fff; color: var(--text); box-shadow: 0 0 0 0.5px var(--edge), 0 1px 3px rgba(0, 0, 0, 0.08); }
+.mode-bar { max-width: 760px; margin: 0 auto; padding: 24px 24px 0; display: flex; }
+.page.narrow { max-width: 760px; }
+.search-chat .chat { min-height: calc(100dvh - 160px); }
+.search-chat .empty { padding-top: 40px; }
+.panel { display: flex; flex-direction: column; gap: 48px; }
+.stack12, .stack48 { display: flex; flex-direction: column; }
+.stack12 { gap: 12px; } .stack48 { gap: 48px; }
+.h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.small { font-size: 14px; line-height: 1.5; }
+.pre { white-space: pre-wrap; }
+.plain { list-style: none; }
+.result-text { font-size: 30px; line-height: 1.35; font-weight: 700; letter-spacing: -0.025em; }
+.chip { min-height: 32px; background: none; }
+.chip:not(:disabled):hover { color: var(--text); border-color: var(--text); }
+.bar-row { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 12px; font-size: 15px; }
+.bar-track { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.chart { width: 100%; max-width: 640px; height: auto; overflow: visible; }
+.chart-label { font-family: var(--mono); font-size: 11px; fill: var(--sub); letter-spacing: 0.04em; }
+.note a { color: inherit; }
+.spec { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin-top: 6px; font-size: 13px; align-items: baseline; }
+.spec dd { word-break: break-all; }
+@media (max-width: 640px) {
+  .mode-bar { padding: 16px 20px 0; }
+  .result-text { font-size: 24px; }
 }

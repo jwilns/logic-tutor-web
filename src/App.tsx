@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { call, getServerUrl, setServerUrl, type Health } from "./api";
-import Chat from "./screens/Chat";
+import Translate from "./screens/Translate";
 import Exam from "./screens/Exam";
-import Model from "./screens/Model";
+import Search, { type SearchMode } from "./screens/Search";
 import Icon from "./components/Icon";
 
-type Tab = "chat" | "exam" | "model";
+type Tab = "translate" | "exam" | "search";
 type Conn = "connecting" | "ok" | "down";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "chat", label: "문답" },
-  { id: "exam", label: "시험" },
-  { id: "model", label: "모델" },
+  { id: "translate", label: "번역" },
+  { id: "exam", label: "서술형시험" },
+  { id: "search", label: "검색" },
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("chat");
+  const [tab, setTab] = useState<Tab>("search");
   const [health, setHealth] = useState<Health | null>(null);
   const [conn, setConn] = useState<Conn>("connecting");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [urlDraft, setUrlDraft] = useState(getServerUrl());
   const [chatKey, setChatKey] = useState(0);
+  const [searchMode, setSearchMode] = useState<SearchMode>("chat");
   const timer = useRef<number | undefined>(undefined);
 
   // 서버 상태 확인: 준비 전에는 4초마다, 준비되면 30초마다
@@ -83,13 +84,13 @@ export default function App() {
             <span className={`dot ${ready ? "ok" : conn === "down" ? "down" : "wait"}`} aria-hidden="true" />
             <span className="mono">{status}</span>
           </button>
-          {tab === "chat" && (
+          {tab === "search" && searchMode === "chat" && (
             <button type="button" className="glass gbtn" aria-label="새 문답" onClick={() => setChatKey((k) => k + 1)}>
               <Icon name="plus" />
             </button>
           )}
           {settingsOpen && (
-            <div className="glass popover" role="dialog" aria-label="서버 주소">
+            <div className="glass popover" role="dialog" aria-label="서버 주소와 모델 정보">
               <label className="mono sub" htmlFor="server-url">서버 주소</label>
               <input id="server-url" className="field" value={urlDraft} onChange={(e) => setUrlDraft(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && saveUrl(urlDraft)} spellCheck={false} />
@@ -98,6 +99,16 @@ export default function App() {
                 <button type="button" className="btn ghost" onClick={() => saveUrl("")}>기본값</button>
               </div>
               {health?.error && <p className="note">{health.error}</p>}
+              {health && (
+                <dl className="spec">
+                  <dt className="mono sub">모델</dt><dd>{health.base_model.split("/").pop()}</dd>
+                  <dt className="mono sub">장치</dt><dd>{health.device}{health.dtype ? ` · ${health.dtype}` : ""}</dd>
+                  <dt className="mono sub">LoRA</dt><dd>{health.lora ?? "없음 (기본 모델)"}</dd>
+                  <dt className="mono sub">교재</dt><dd>{health.textbook_pages}쪽 · 정의·정리 {health.statements}개</dd>
+                  <dt className="mono sub">검색</dt><dd>{health.search === "dense" ? "의미 검색 + 키워드" : "키워드 (TF-IDF)"}</dd>
+                  <dt className="mono sub">답변 길이</dt><dd>최대 {health.max_new_tokens} 토큰</dd>
+                </dl>
+              )}
             </div>
           )}
         </div>
@@ -110,9 +121,11 @@ export default function App() {
       )}
 
       <main>
-        <section hidden={tab !== "chat"}><Chat key={chatKey} ready={ready} /></section>
-        <section hidden={tab !== "exam"}><Exam ready={conn === "ok"} /></section>
-        <section hidden={tab !== "model"}><Model health={health} /></section>
+        <section hidden={tab !== "translate"}><Translate online={conn === "ok"} /></section>
+        <section hidden={tab !== "exam"}><Exam online={conn === "ok"} ready={ready} /></section>
+        <section hidden={tab !== "search"}>
+          <Search online={conn === "ok"} ready={ready} chatKey={chatKey} mode={searchMode} onMode={setSearchMode} />
+        </section>
       </main>
     </div>
   );

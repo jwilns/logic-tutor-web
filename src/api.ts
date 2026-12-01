@@ -111,3 +111,60 @@ export interface EssayResult {
   source: string;
   detail: { semantic_scaled: number; keyword: number; rougeL: number };
 }
+
+export interface TranslateResult {
+  status: Status;
+  error?: string;
+  source_text: string;
+  target: string;
+  translation: string;
+  engine: string;
+}
+
+export interface DictResult {
+  status: Status;
+  error?: string;
+  word: string;
+  senses: { pos: string; definition: string; pron: string; example: string }[];
+  source: string;
+  link: string;
+  glossary_ko: string | null;
+  textbook: string | null;
+}
+
+export interface SubjectResult {
+  status: Status;
+  error?: string;
+  subject: string;
+  subarea: string | null;
+  ranking: [string, number][];
+  evidence: [string, number][];
+}
+
+export interface GradeResult {
+  status: Status;
+  error?: string;
+  translation: string;
+  translation_engine: string;
+  glossary_terms: [string, string][];
+  reference: string;
+  reference_ref: string;
+  reference_section: string;
+  score: number;
+  grade: string;
+  detail: { semantic_scaled: number; keyword: number; rougeL: number; keywords_found: string[]; keywords_missing: string[] };
+  feedback: string;
+}
+
+export interface AnalyzeResult {
+  status: Status;
+  error?: string;
+  locations: { ref: string; section: string; range: string; score: number }[];
+  concepts: { ko: string; en: string; source: string; definition?: string }[];
+  free_text: string[];
+  purpose: { bloom: string; bloom_level: number; purpose: string };
+  item: { a: number; b: number; c: number; part: string; type: string };
+  difficulty: { p_correct: number; label: string };
+  population: { source: string; summary: { n: number } };
+  chart: { ability_hist: { counts: number[]; edges: number[] }; p_curve: { theta: number[]; p: number[] }; item_b: number };
+}
