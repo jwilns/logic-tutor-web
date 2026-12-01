@@ -1,0 +1,113 @@
+// 서버(app.py) 연결 — @gradio/client 한 개를 계속 재사용해야 일시정지·서술형 채점 상태가 유지됨
+import { Client } from "@gradio/client";
+
+const KEY = "serverUrl";
+const DEFAULT_URL = (import.meta.env.VITE_SERVER_URL as string | undefined) || "http://127.0.0.1:7860";
+
+export function getServerUrl(): string {
+  try {
+    return localStorage.getItem(KEY) || DEFAULT_URL;
+  } catch {
+    return DEFAULT_URL;
+  }
+}
+
+export function setServerUrl(url: string) {
+  try {
+    if (url.trim()) localStorage.setItem(KEY, url.trim());
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* 저장 실패는 무시 */
+  }
+  connection = null;
+}
+
+let connection: Promise<Client> | null = null;
+
+function client(): Promise<Client> {
+  if (!connection) {
+    connection = Client.connect(getServerUrl()).catch((e) => {
+      connection = null; // 다음 호출에서 다시 연결 시도
+      throw e;
+    });
+  }
+  return connection;
+}
+
+/** 한 번에 결과가 오는 API */
+export async function call<T>(endpoint: string, payload: Record<string, unknown> = {}): Promise<T> {
+  const c = await client();
+  const r = await c.predict(endpoint, payload);
+  return (r.data as unknown[])[0] as T;
+}
+
+/** 결과가 여러 번 나눠 오는 API (문답 스트리밍) */
+export async function* stream<T>(endpoint: string, payload: Record<string, unknown> = {}): AsyncGenerator<T> {
+  const c = await client();
+  const job = c.submit(endpoint, payload);
+  for await (const msg of job) {
+    if (msg.type === "data") yield (msg.data as unknown[])[0] as T;
+    if (msg.type === "status" && msg.stage === "error") {
+      const m = msg.message;
+      throw new Error(typeof m === "string" && m ? m : "서버 오류");
+    }
+  }
+}
+
+// ---- 서버 응답 모양 (app.py 와 같음) ------------------------------------------------
+export type Status = "generating" | "paused" | "done" | "error" | "loading";
+
+export interface Health {
+  model: "loading" | "ready" | "mock" | "error";
+  error: string | null;
+  search: string;
+  base_model: string;
+  lora: string | null;
+  mock: boolean;
+  device: string;
+  dtype: string | null;
+  textbook_pages: number;
+  statements: number;
+  max_new_tokens: number;
+}
+
+export interface Source {
+  ref: string;
+  section: string;
+  page: number;
+  score: number;
+}
+
+export interface ChatChunk {
+  status: Status;
+  kind?: "answer" | "command";
+  text?: string;
+  error?: string;
+  subject?: { subject: string; subarea: string | null };
+  sources?: Source[];
+}
+
+export interface EssayQuestion {
+  status: Status;
+  error?: string;
+  question: string;
+  source: string;
+  kind: string;
+  name: string;
+  threshold_percent: number;
+}
+
+export interface EssayResult {
+  status: Status;
+  error?: string;
+  verdict: "정답" | "오답";
+  match_percent: number;
+  threshold_percent: number;
+  compared_with: string;
+  missing: string[];
+  model_answer_en: string | null;
+  answer_en: string | null;
+  feedback: string;
+  source: string;
+  detail: { semantic_scaled: number; keyword: number; rougeL: number };
+}
