@@ -5,7 +5,8 @@ import Exam from "./screens/Exam";
 import Chat from "./screens/Chat";
 import Analyze from "./screens/Analyze";
 import Subject from "./screens/Subject";
-import Soon from "./screens/Soon";
+import Handwriting from "./screens/Handwriting";
+import Formula from "./screens/Formula";
 import Lecture from "./screens/Lecture";
 import Icon from "./components/Icon";
 
@@ -135,12 +136,8 @@ export default function App() {
       <main>
         <section hidden={tab !== "chat"}><Chat key={chatKey} mode="chat" ready={ready} /></section>
         <section hidden={tab !== "translate"}><Translate ready={ready} /></section>
-        <section hidden={tab !== "pdf"}>
-          <Soon eyebrow="Handwriting · PDF 필기 인식 (CNN)" title="PDF" desc="필기한 PDF에서 필기만 분리해 글자와 기호를 인식하고, 교재 문장·쪽수와 연결합니다." />
-        </section>
-        <section hidden={tab !== "formula"}>
-          <Soon eyebrow="Formula · 수식 답안 채점" title="FORMULA" desc="답안 이미지의 수식을 인식해 교재와 비교 채점하고, 틀린 위치를 표시합니다." />
-        </section>
+        <section hidden={tab !== "pdf"}><Handwriting ready={ready} /></section>
+        <section hidden={tab !== "formula"}><Formula ready={ready} /></section>
         <section hidden={tab !== "exam"}><Exam ready={conn === "ok"} /></section>
         <section hidden={tab !== "analyze"}><Analyze ready={ready} /></section>
         <section hidden={tab !== "lecture"}><Lecture /></section>

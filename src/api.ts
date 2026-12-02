@@ -181,3 +181,61 @@ export interface FusionResult {
   detail: Record<string, number>;
   notes: string[];
 }
+
+/** 파일 → base64 (서버로 보낼 때) */
+export function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("파일을 읽지 못했습니다."));
+    r.readAsDataURL(file);
+  });
+}
+
+export interface HandwritingItem {
+  bbox: number[];
+  raw: string;
+  text: string;
+  confidence: number;
+  symbol_cnn: [string, number][] | null;
+  near_textbook: string;
+}
+
+export interface HandwritingResult {
+  status: Status;
+  error?: string;
+  demo: boolean;
+  pages: { pdf_page: number; textbook_page: string | null; section: string; match: string; method: string;
+    items: HandwritingItem[]; image: string }[];
+  summary: string;
+  seconds: number;
+}
+
+export interface FormulaError {
+  no?: number;
+  type: string;
+  message: string;
+  bbox?: number[];
+  maybe_ocr_confusion: boolean;
+}
+
+export interface FormulaResult {
+  status: Status;
+  error?: string;
+  score: number;
+  verdict: "정답" | "부분 정답" | "오답";
+  lines: { line: number; latex: string; tokens: string[]; ocr_confidence: number | null; kind: string[];
+    matches: { ref: string; section: string; header: string; text: string; context: string; similarity: number }[];
+    reference_source: string; score: number; errors: FormulaError[] }[];
+  image_quality: { ok: boolean; issues: string[] };
+  annotated_image: string;
+  explanation: string;
+  seconds: number;
+}
+
+export interface FormulaSample {
+  status: Status;
+  error?: string;
+  image: string;
+  question: string;
+}
