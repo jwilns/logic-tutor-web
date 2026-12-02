@@ -3,24 +3,36 @@ import { call, getServerUrl, setServerUrl, type Health } from "./api";
 import Translate from "./screens/Translate";
 import Exam from "./screens/Exam";
 import Chat from "./screens/Chat";
+import Analyze from "./screens/Analyze";
+import Subject from "./screens/Subject";
+import Soon from "./screens/Soon";
+import Lecture from "./screens/Lecture";
 import Icon from "./components/Icon";
 
-type Tab = "translate" | "exam" | "search";
+type Tab = "chat" | "translate" | "pdf" | "formula" | "exam" | "analyze" | "lecture" | "subject" | "search";
 type Conn = "connecting" | "ok" | "down";
 
+// 순서: 노트북 통합 화면과 같음
 const TABS: { id: Tab; label: string }[] = [
+  { id: "chat", label: "챗봇" },
   { id: "translate", label: "번역" },
-  { id: "exam", label: "서술형시험" },
+  { id: "pdf", label: "PDF 필기 인식" },
+  { id: "formula", label: "수식 답안 채점" },
+  { id: "exam", label: "서술형 시험" },
+  { id: "analyze", label: "문제 분석" },
+  { id: "lecture", label: "강의 질문 인식" },
+  { id: "subject", label: "과목 인식·융합" },
   { id: "search", label: "검색" },
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("search");
+  const [tab, setTab] = useState<Tab>("chat");
   const [health, setHealth] = useState<Health | null>(null);
   const [conn, setConn] = useState<Conn>("connecting");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [urlDraft, setUrlDraft] = useState(getServerUrl());
   const [chatKey, setChatKey] = useState(0);
+  const [searchKey, setSearchKey] = useState(0);
   const timer = useRef<number | undefined>(undefined);
 
   // 서버 상태 확인: 준비 전에는 4초마다, 준비되면 30초마다
@@ -83,8 +95,9 @@ export default function App() {
             <span className={`dot ${ready ? "ok" : conn === "down" ? "down" : "wait"}`} aria-hidden="true" />
             <span className="mono">{status}</span>
           </button>
-          {tab === "search" && (
-            <button type="button" className="glass gbtn" aria-label="새 문답" onClick={() => setChatKey((k) => k + 1)}>
+          {(tab === "chat" || tab === "search") && (
+            <button type="button" className="glass gbtn" aria-label={tab === "chat" ? "새 문답" : "새 검색"}
+              onClick={() => (tab === "chat" ? setChatKey : setSearchKey)((k) => k + 1)}>
               <Icon name="plus" />
             </button>
           )}
@@ -120,9 +133,19 @@ export default function App() {
       )}
 
       <main>
+        <section hidden={tab !== "chat"}><Chat key={chatKey} mode="chat" ready={ready} /></section>
         <section hidden={tab !== "translate"}><Translate ready={ready} /></section>
+        <section hidden={tab !== "pdf"}>
+          <Soon eyebrow="Handwriting · PDF 필기 인식 (CNN)" title="PDF" desc="필기한 PDF에서 필기만 분리해 글자와 기호를 인식하고, 교재 문장·쪽수와 연결합니다." />
+        </section>
+        <section hidden={tab !== "formula"}>
+          <Soon eyebrow="Formula · 수식 답안 채점" title="FORMULA" desc="답안 이미지의 수식을 인식해 교재와 비교 채점하고, 틀린 위치를 표시합니다." />
+        </section>
         <section hidden={tab !== "exam"}><Exam ready={conn === "ok"} /></section>
-        <section hidden={tab !== "search"}><Chat key={chatKey} ready={ready} /></section>
+        <section hidden={tab !== "analyze"}><Analyze ready={ready} /></section>
+        <section hidden={tab !== "lecture"}><Lecture /></section>
+        <section hidden={tab !== "subject"}><Subject ready={ready} /></section>
+        <section hidden={tab !== "search"}><Chat key={`s${searchKey}`} mode="search" ready={ready} /></section>
       </main>
     </div>
   );

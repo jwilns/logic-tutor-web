@@ -35,7 +35,9 @@ const pad = (n: number) => String(n).padStart(3, "0");
 const stamp = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 
-export default function Chat({ ready }: { ready: boolean }) {
+// mode: chat = 교재 근거 문답 (챗봇 탭) · search = 번역·사전·교재 명령어 (검색 탭)
+export default function Chat({ ready, mode }: { ready: boolean; mode: "chat" | "search" }) {
+  const search = mode === "search";
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -126,9 +128,12 @@ export default function Chat({ ready }: { ready: boolean }) {
       <div className="column">
         {turns.length === 0 && (
           <div className="empty">
-            <div className="mono">No.{pad(1)} · 새 문답</div>
-            <h1 className="hero">문제를 입력하세요.</h1>
-            <p className="sub lead">The Open Logic Text 범위의 문제에 교재 근거와 함께 답합니다. 명령어로 번역·사전·교재 검색도 할 수 있습니다.</p>
+            <div className="mono">{search ? "Search · 번역 · 사전 · 교재" : `No.${pad(1)} · 새 문답`}</div>
+            <h1 className="hero">{search ? "명령어로 찾아보세요." : "문제를 입력하세요."}</h1>
+            <p className="sub lead">{search
+              ? "Google 번역 · 옥스퍼드 사전 · 교재 쪽수 찾기를 명령어 하나로 씁니다."
+              : "The Open Logic Text 범위의 문제에 교재 근거와 함께 답합니다."}</p>
+            {!search && <>
             <div className="mono sub label-gap">이렇게 물어보세요</div>
             <div className="examples">
               {EXAMPLES.map((ex) => (
@@ -139,6 +144,8 @@ export default function Chat({ ready }: { ready: boolean }) {
                 </button>
               ))}
             </div>
+            </>}
+            {search && <>
             <div className="mono sub label-gap">검색 명령어</div>
             <div className="examples">
               {COMMANDS.map((c) => (
@@ -149,6 +156,7 @@ export default function Chat({ ready }: { ready: boolean }) {
                 </button>
               ))}
             </div>
+            </>}
           </div>
         )}
 
@@ -214,7 +222,7 @@ export default function Chat({ ready }: { ready: boolean }) {
             value={input}
             disabled={!ready || generating}
             aria-label={paused ? "추가 지시 입력" : "문제 입력"}
-            placeholder={!ready ? "서버가 준비되면 입력할 수 있습니다" : paused ? "추가 지시 (선택)" : "문제 또는 명령어 (/번역 /영한 /한영 /사전 /교재)"}
+            placeholder={!ready ? "서버가 준비되면 입력할 수 있습니다" : paused ? "추가 지시 (선택)" : search ? "명령어 + 내용 (/번역 /영한 /한영 /사전 /교재)" : "문제를 입력하세요"}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

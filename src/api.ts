@@ -133,3 +133,51 @@ export interface GradeResult {
   feedback: string;
   hits: { ref: string; section: string; score: number }[];
 }
+
+export interface AnalyzeResult {
+  status: Status;
+  error?: string;
+  locations: { ref: string; section: string; range: string; score: number }[];
+  concepts: { ko: string; en: string; source: string; definition?: string }[];
+  free_text: string[];
+  purpose: { bloom: string; bloom_level: number; purpose: string };
+  item: { a: number; b: number; c: number; part: string; type: string };
+  difficulty: { p_correct: number; label: string };
+  population: { source: string; summary: { n: number } };
+  chart: { ability_hist: { counts: number[]; edges: number[] }; p_curve: { theta: number[]; p: number[] }; item_b: number };
+}
+
+export interface SubjectResult {
+  status: Status;
+  error?: string;
+  subject: string;
+  subarea: string | null;
+  ranking: [string, number][];
+  evidence: [string, number][];
+}
+
+export interface FusionTask {
+  status: Status;
+  error?: string;
+  subject: { subject: string; subarea: string | null };
+  main_subject: string;
+  partner: string;
+  skill: string;
+  instruction: string;
+  rubric: string[];
+  prompt: string;
+  terms: string[];
+  vocab?: { term: string; ko: string; definition: string }[];
+  source: string;
+}
+
+export interface FusionResult {
+  status: Status;
+  error?: string;
+  partner: string;
+  total: number;
+  fusion_skill: number;
+  content: number | null;
+  detail: Record<string, number>;
+  notes: string[];
+}
