@@ -40,13 +40,12 @@ if [[ "$1" == "share" ]]; then
   ( cd "$WEB_DIR" && npm run build --silent >/dev/null && exec npx vite preview --port 4173 --strictPort ) &
   WEB_PID=$!
 
-  # 3) 공유 링크: localhost.run 무료 터널. 설치 없이 맥에 기본으로 있는 ssh 를 씀
-  #    무료라 켤 때마다 주소가 바뀌고, 켜 둔 동안에도 가끔 바뀜 → 바뀌면 새 링크를 다시 보여 줌
+  # 3) 공유 링크: Cloudflare 무료 터널(cloudflared, brew install cloudflared 로 설치)
+  #    켤 때마다 주소가 바뀌지만, 켜 둔 동안에는 그대로이고 끊겨도 스스로 다시 연결함
   TUNNEL_LOG=$(mktemp -t logic-tunnel)
-  ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes \
-    -R 80:localhost:4173 nokey@localhost.run >"$TUNNEL_LOG" 2>&1 </dev/null &
+  cloudflared tunnel --no-autoupdate --url http://localhost:4173 >"$TUNNEL_LOG" 2>&1 </dev/null &
   TUNNEL_PID=$!
-  ( tail -n +1 -f "$TUNNEL_LOG" | grep --line-buffered -oE '[a-z0-9]+\.app\.lhr\.life' |
+  ( tail -n +1 -f "$TUNNEL_LOG" | grep --line-buffered -oE '[a-z0-9-]+\.trycloudflare\.com' |
     awk '!seen[$0]++ { print "\n▶ 공유 링크: https://" $0 "\n  링크를 가진 사람은 브라우저로 열기만 하면 됩니다. 맥과 이 창이 켜져 있는 동안만 열립니다.\n"; fflush() }' ) &
   WATCH_PID=$!
 else

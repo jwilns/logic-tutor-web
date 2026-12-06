@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 // 모델 서버(7860)로 가는 요청을 웹 화면 주소로 함께 받아서 넘겨줌
 // → 링크(터널) 하나로 화면과 모델을 같이 열 수 있음
-const allowedHosts = [".lhr.life", ".localhost.run"]; // 공유 링크(localhost.run 터널) 주소 허용
+const allowedHosts = [".trycloudflare.com", ".lhr.life", ".localhost.run"]; // 공유 링크(터널) 주소 허용
 const isTunnel = (host = "") => allowedHosts.some((h) => host.split(":")[0].endsWith(h));
 const proxy = Object.fromEntries(
   ["/gradio_api", "/config"].map((p) => [p, {
