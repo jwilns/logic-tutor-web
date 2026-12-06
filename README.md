@@ -42,3 +42,38 @@ cd ~/Developer/logic-tutor-web && zsh run.sh mock
 | `src/components/` | 수식 마크다운, 아이콘 |
 | `src/styles.css` | MUSE 톤 디자인 값 |
 | `run.sh` | 서버 + 화면 한 번에 켜기/끄기 |
+
+## 서버와 라이선스
+
+- 이 저장소는 웹 화면만 담고 있습니다. 화면이 부르는 모델 서버(`logic-tutor-space`)는 팀 프로젝트라 공개하지 않았습니다. 그래서 이 저장소만으로는 `run.sh`가 동작하지 않습니다.
+- 코드: MIT 라이선스 (`LICENSE`).
+- 교재: 튜터는 Open Logic Project의 *The Open Logic Text*를 근거로 답합니다. 이 교재는 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) 라이선스이며, 이 저장소에는 교재 파일이 들어 있지 않습니다. https://openlogicproject.org
+
+---
+
+## English
+
+**Logic Tutor (web client)**: the web front end for an AI tutor in formal logic. Answers are grounded in *The Open Logic Text* (Open Logic Project, CC BY 4.0) and cite the textbook pages they come from.
+
+Built with React, Vite and TypeScript. It talks to a Gradio model server through `@gradio/client`.
+
+**Screens**
+- **Chat**: streaming answers with KaTeX math and textbook page citations. Press `Esc` to pause, add an instruction, then continue generating.
+- **Translation**: grades a Korean answer against the textbook after translating it to English.
+- **Essay exam**: generates a written question from textbook definitions and theorems, then grades the answer (match score, key terms, model answer).
+- **Handwriting (PDF)**: reads tablet-pen notes from a PDF and links them to textbook pages.
+- **Formula grading**: reads a formula from an image and checks it against the textbook.
+- **Question analysis, subject recognition, search**: more tools that the server provides.
+
+**Server**: the model server (`logic-tutor-space`) is part of a team project and is not public. Without it, the client opens but cannot answer. You can change the server address from the status indicator in the top right (default `http://127.0.0.1:7860`).
+
+**Development**
+
+```sh
+npm install
+npm run dev
+```
+
+**Credits**: I designed and built the web client. A teammate built the model and retrieval pipeline.
+
+**License**: MIT for the code in this repository. The Open Logic Text is © Open Logic Project, licensed under CC BY 4.0, and is not included here.
